@@ -1,53 +1,85 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { UserProvider } from './contexts/UserContext';
+import { Toaster } from './components/ui/sonner';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Auth Pages
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Creator Pages
+import Dashboard from './pages/Dashboard';
+import Explore from './pages/Explore';
+import Campaigns from './pages/Campaigns';
+import CampaignDetails from './pages/CampaignDetails';
+import CampaignOverview from './pages/CampaignOverview';
+import Wallet from './pages/Wallet';
+import Accounts from './pages/Accounts';
+import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+// Admin Pages
+import AdminDashboard from './pages/admin/Dashboard';
+import AdminUsers from './pages/admin/Users';
+import AdminCampaigns from './pages/admin/Campaigns';
+import AdminSubmissions from './pages/admin/Submissions';
+import AdminPayouts from './pages/admin/Payouts';
+import AdminAnalytics from './pages/admin/Analytics';
+import AdminSupport from './pages/admin/Support';
+import AdminSettings from './pages/admin/Settings';
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+// Route Guards
+import PrivateRoute from './utils/PrivateRoute';
+import AdminPrivateRoute from './utils/AdminPrivateRoute';
+
+// Layouts
+import Layout from './components/Layout';
+import AdminLayout from './components/admin/ALayout';
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <UserProvider>
+      <Router>
+        <div className="min-h-screen bg-background">
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            
+            {/* Creator Routes */}
+            <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="explore" element={<Explore />} />
+              <Route path="campaigns" element={<Campaigns />} />
+              <Route path="campaigns/:id" element={<CampaignDetails />} />
+              <Route path="campaigns/:id/overview" element={<CampaignOverview />} />
+              <Route path="wallet" element={<Wallet />} />
+              <Route path="accounts" element={<Accounts />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
+            
+            {/* Admin Routes */}
+            <Route path="/admin" element={<AdminPrivateRoute><AdminLayout /></AdminPrivateRoute>}>
+              <Route index element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="campaigns" element={<AdminCampaigns />} />
+              <Route path="submissions" element={<AdminSubmissions />} />
+              <Route path="payouts" element={<AdminPayouts />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="support" element={<AdminSupport />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
+            
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+          <Toaster position="top-right" richColors />
+        </div>
+      </Router>
+    </UserProvider>
   );
 }
 
